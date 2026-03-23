@@ -1,4 +1,4 @@
-import { Module, Logger, OnModuleInit, Injectable } from '@nestjs/common';
+import { Module, Logger, OnModuleInit, Injectable, forwardRef } from '@nestjs/common';
 import { Kafka, logLevel } from 'kafkajs';
 import {
   KAFKA_BROKER,
@@ -9,6 +9,7 @@ import {
 import { ScoreEventsConsumerController } from './score-events.consumer.controller';
 import { KafkaDlqProducerService } from './kafka-dlq-producer.service';
 import { KafkaScoreEventsProducerService } from './kafka-score-events-producer.service';
+import { LeaderboardModule } from '../leaderboard/leaderboard.module';
 
 @Injectable()
 class KafkaTopicInitializerService implements OnModuleInit {
@@ -63,6 +64,7 @@ class KafkaTopicInitializerService implements OnModuleInit {
 }
 
 @Module({
+  imports: [forwardRef(() => LeaderboardModule)],
   providers: [
     KafkaTopicInitializerService,
     KafkaDlqProducerService,
