@@ -6,6 +6,7 @@ import { ScoreEventDto } from '../../common/dto/score-event.dto';
 import { KAFKA_TOPIC_SCORE_EVENTS } from './kafka.constants';
 import { KafkaDlqProducerService } from './kafka-dlq-producer.service';
 import { LeaderboardService } from '../leaderboard/leaderboard.service';
+import { LeaderboardFanoutService } from '../websocket/leaderboard-fanout.service';
 
 function unwrapKafkaPayload(payload: unknown): unknown {
   if (payload && typeof payload === 'object' && 'value' in payload) {
@@ -48,6 +49,7 @@ export class ScoreEventsConsumerController {
   constructor(
     private readonly dlqProducer: KafkaDlqProducerService,
     private readonly leaderboardService: LeaderboardService,
+    private readonly leaderboardFanoutService: LeaderboardFanoutService,
   ) {}
 
   // Local-only test hook (used by the Phase 1 Kafka→consumer integration test).
@@ -119,6 +121,9 @@ export class ScoreEventsConsumerController {
 
     // 2.x Phase 2 requirement: update Redis leaderboard before signalling downstream.
     await this.leaderboardService.applyScoreEvent(dto);
+
+    // 3.3 Phase 3 requirement: immediately broadcast the refreshed top-N.
+    await this.leaderboardFanoutService.broadcastLeaderboardUpdate();
 
     // 1.4 Phase 1 requirement: log received messages.
     this.logger.log(`Received valid score event (${dto.eventId}) on "${KAFKA_TOPIC_SCORE_EVENTS}"`);

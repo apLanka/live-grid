@@ -10,6 +10,7 @@ import { ScoreEventsConsumerController } from './score-events.consumer.controlle
 import { KafkaDlqProducerService } from './kafka-dlq-producer.service';
 import { KafkaScoreEventsProducerService } from './kafka-score-events-producer.service';
 import { LeaderboardModule } from '../leaderboard/leaderboard.module';
+import { WebsocketModule } from '../websocket/websocket.module';
 
 @Injectable()
 class KafkaTopicInitializerService implements OnModuleInit {
@@ -64,7 +65,7 @@ class KafkaTopicInitializerService implements OnModuleInit {
 }
 
 @Module({
-  imports: [forwardRef(() => LeaderboardModule)],
+  imports: [forwardRef(() => LeaderboardModule), forwardRef(() => WebsocketModule)],
   providers: [
     KafkaTopicInitializerService,
     KafkaDlqProducerService,
