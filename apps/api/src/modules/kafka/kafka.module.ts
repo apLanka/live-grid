@@ -8,6 +8,7 @@ import {
 } from './kafka.constants';
 import { ScoreEventsConsumerController } from './score-events.consumer.controller';
 import { KafkaDlqProducerService } from './kafka-dlq-producer.service';
+import { KafkaScoreEventsProducerService } from './kafka-score-events-producer.service';
 
 @Injectable()
 class KafkaTopicInitializerService implements OnModuleInit {
@@ -62,6 +63,12 @@ class KafkaTopicInitializerService implements OnModuleInit {
 }
 
 @Module({
-  providers: [KafkaTopicInitializerService, KafkaDlqProducerService, ScoreEventsConsumerController],
+  providers: [
+    KafkaTopicInitializerService,
+    KafkaDlqProducerService,
+    ScoreEventsConsumerController,
+    KafkaScoreEventsProducerService,
+  ],
+  exports: [KafkaScoreEventsProducerService],
 })
 export class KafkaModule {}
