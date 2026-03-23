@@ -5,6 +5,8 @@ import { LeaderboardLiveQueryDto } from './dto/leaderboard-live-query.dto';
 import { ScoreSubmissionDto } from './dto/score-submission.dto';
 import { LeaderboardService } from './leaderboard.service';
 import type { LeaderboardEntry } from './leaderboard.types';
+import { AuditService } from '../audit/audit.service';
+import { LeaderboardHistoryQueryDto } from '../audit/dto/leaderboard-history-query.dto';
 import { randomUUID } from 'crypto';
 
 @Controller()
@@ -12,6 +14,7 @@ export class LeaderboardController {
   constructor(
     private readonly leaderboardService: LeaderboardService,
     private readonly kafkaScoreEventsProducerService: KafkaScoreEventsProducerService,
+    private readonly auditService: AuditService,
   ) {}
 
   @Get('leaderboard/live')
@@ -39,5 +42,12 @@ export class LeaderboardController {
     });
 
     return { eventId, status: 'queued' };
+  }
+
+  @Get('leaderboard/history')
+  async getLeaderboardHistory(@Query() query: LeaderboardHistoryQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 50;
+    return this.auditService.getUserHistory(query.userId, page, limit);
   }
 }

@@ -3,8 +3,9 @@ import { HealthModule } from './modules/health/health.module';
 import { KafkaModule } from './modules/kafka/kafka.module';
 import { LeaderboardModule } from './modules/leaderboard/leaderboard.module';
 import { WebsocketModule } from './modules/websocket/websocket.module';
+import { AuditModule } from './modules/audit/audit.module';
 
 @Module({
-  imports: [HealthModule, KafkaModule, LeaderboardModule, WebsocketModule],
+  imports: [HealthModule, KafkaModule, LeaderboardModule, WebsocketModule, AuditModule],
 })
 export class AppModule {}
