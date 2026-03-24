@@ -10,3 +10,4 @@ resources:
   - redis-statefulset.yaml
   - postgres-statefulset.yaml
   - api-deployment.yaml
+  - web-deployment.yaml
