@@ -16,6 +16,7 @@ import {
   WS_SUBSCRIBE_EVENT,
   WS_UPDATE_EVENT,
 } from './websocket.constants';
+import { MetricsService } from '../metrics/metrics.service';
 
 @WebSocketGateway({
   namespace: LEADERBOARD_NAMESPACE,
@@ -32,6 +33,7 @@ export class LeaderboardGateway implements OnGatewayConnection, OnGatewayDisconn
   private activeSubscribers = 0;
 
   handleConnection(client: Socket) {
+    MetricsService.websocketConnections.inc();
     this.logger.debug(`Client connected: ${client.id}`);
   }
 
@@ -40,6 +42,7 @@ export class LeaderboardGateway implements OnGatewayConnection, OnGatewayDisconn
       client.data.subscribed = false;
       this.activeSubscribers = Math.max(0, this.activeSubscribers - 1);
     }
+    MetricsService.websocketConnections.dec();
 
     this.logger.debug(`Client disconnected: ${client.id}`);
   }
