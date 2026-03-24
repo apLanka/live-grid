@@ -11,3 +11,4 @@ resources:
   - postgres-statefulset.yaml
   - api-deployment.yaml
   - web-deployment.yaml
+  - api-hpa.yaml
