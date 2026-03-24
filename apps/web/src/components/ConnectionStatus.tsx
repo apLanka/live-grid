@@ -5,27 +5,19 @@ type Props = {
 export function ConnectionStatus({ connected }: Props) {
   return (
     <div
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        padding: '6px 10px',
-        borderRadius: 999,
-        border: '1px solid rgba(0,0,0,0.12)',
-        background: connected ? 'rgba(0,200,0,0.08)' : 'rgba(200,0,0,0.08)',
-      }}
+      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+        connected
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'bg-red-50 text-red-700 border border-red-200'
+      }`}
       aria-live="polite"
     >
       <span
-        style={{
-          width: 10,
-          height: 10,
-          borderRadius: '50%',
-          background: connected ? '#16a34a' : '#dc2626',
-          display: 'inline-block',
-        }}
+        className={`w-2.5 h-2.5 rounded-full ${
+          connected ? 'bg-emerald-500 animate-pulse-slow' : 'bg-red-500'
+        }`}
       />
-      <span style={{ fontSize: 14 }}>{connected ? 'Connected' : 'Disconnected'}</span>
+      <span>{connected ? 'Connected' : 'Disconnected'}</span>
     </div>
   );
 }

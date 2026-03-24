@@ -11,7 +11,6 @@ export function Leaderboard({ entries }: Props) {
   const [rankChanged, setRankChanged] = useState<Set<string>>(new Set());
 
   const sortedEntries = useMemo(() => {
-    // Server sends ranked list; keep stable anyway.
     return [...entries].sort((a, b) => a.rank - b.rank);
   }, [entries]);
 
@@ -32,7 +31,14 @@ export function Leaderboard({ entries }: Props) {
   }, [sortedEntries]);
 
   return (
-    <div>
+    <div className="space-y-1">
+      <div className="flex items-center gap-3 px-3 py-2 text-xs font-medium text-slate-400 uppercase tracking-wider">
+        <div className="w-8">Rank</div>
+        <div className="flex-1">Player</div>
+        <div className="w-16 text-right">Score</div>
+        <div className="w-8"></div>
+      </div>
+
       {sortedEntries.map((entry) => (
         <LeaderboardRow
           key={entry.userId}
