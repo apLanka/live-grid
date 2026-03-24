@@ -8,3 +8,4 @@ resources:
   - zookeeper-statefulset.yaml
   - kafka-statefulset.yaml
   - redis-statefulset.yaml
+  - postgres-statefulset.yaml
