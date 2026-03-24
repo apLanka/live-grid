@@ -1,10 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 
-type Props = {
-  connected?: boolean;
-};
-
-export function Header({ connected = true }: Props) {
+export function Header() {
   const location = useLocation();
 
   return (
@@ -36,20 +32,13 @@ export function Header({ connected = true }: Props) {
             >
               Dashboard
             </Link>
-            <Link
-              to="/about"
-              className={`font-headline font-bold tracking-tight transition-colors ${
-                location.pathname === '/about'
-                  ? 'text-blue-700 border-b-2 border-blue-600 pb-1'
-                  : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
+            <span className="text-slate-500 hover:text-slate-900 transition-colors font-headline font-bold tracking-tight cursor-pointer">
               Leagues
-            </Link>
-            <span className="text-slate-500 font-headline font-bold tracking-tight cursor-pointer hover:text-slate-900">
+            </span>
+            <span className="text-slate-500 hover:text-slate-900 transition-colors font-headline font-bold tracking-tight cursor-pointer">
               History
             </span>
-            <span className="text-slate-500 font-headline font-bold tracking-tight cursor-pointer hover:text-slate-900">
+            <span className="text-slate-500 hover:text-slate-900 transition-colors font-headline font-bold tracking-tight cursor-pointer">
               Analytics
             </span>
           </nav>
@@ -57,13 +46,13 @@ export function Header({ connected = true }: Props) {
 
         <div className="flex items-center gap-4">
           {/* Connection Status Indicator */}
-          <div className="flex items-center gap-2 bg-[var(--primary-container)]/10 px-3 py-1.5 rounded-full">
+          <div className="flex items-center gap-2 bg-primary-container/10 px-3 py-1.5 rounded-full">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--primary)] opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--primary)]"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--primary)] font-label">
-              {connected ? 'Connected' : 'Offline'}
+            <span className="text-[10px] font-bold uppercase tracking-widest text-primary font-label">
+              Connected
             </span>
           </div>
 

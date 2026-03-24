@@ -11,6 +11,8 @@
   --on-tertiary-container: #ffeedd;
   --surface-container-lowest: #ffffff;
   --surface-variant: #e0e3e5;
+  --tertiary-fixed: #ffddb8;
+  --secondary-fixed: #d3e4fe;
   --on-surface-variant: #434655;
   --inverse-on-surface: #eff1f3;
   --on-surface: #191c1e;
@@ -66,6 +68,10 @@ body {
   font-family: 'Manrope', sans-serif;
 }
 
+.font-body {
+  font-family: 'Inter', sans-serif;
+}
+
 .font-label {
   font-family: 'Inter', sans-serif;
 }
@@ -88,46 +94,6 @@ body {
 
 .ghost-border {
   border: 1px solid rgba(195, 198, 215, 0.15);
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-out;
-}
-
-.animate-slide-in {
-  animation: slideIn 0.25s ease-out;
 }
 
 .pb-safe {
