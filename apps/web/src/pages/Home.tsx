@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLeaderboard } from '../hooks/useLeaderboard';
+import { Leaderboard } from '../components/Leaderboard';
 
 function ScoreSubmitForm() {
   const [userId, setUserId] = useState('LG-99234');
@@ -34,10 +35,7 @@ function ScoreSubmitForm() {
   return (
     <div className="bg-surface-container-lowest rounded-xl p-8 ambient-shadow ghost-border">
       <h2 className="text-xl font-bold font-headline mb-6 flex items-center gap-2">
-        <span
-          className="material-symbols-outlined text-primary"
-          style={{ fontVariationSettings: 'FILL 1' }}
-        >
+        <span className="material-symbols-outlined text-primary" data-icon="add_chart">
           add_chart
         </span>
         Submit Score
@@ -50,10 +48,9 @@ function ScoreSubmitForm() {
           <input
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
-            className="w-full bg-surface-container-low border border-outline-variant/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-body text-sm"
+            className="w-full bg-surface-container-low border-outline-variant/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-body text-sm"
             placeholder="LG-99234"
             type="text"
-            required
           />
         </div>
         <div className="space-y-2">
@@ -63,10 +60,9 @@ function ScoreSubmitForm() {
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full bg-surface-container-low border border-outline-variant/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-body text-sm"
+            className="w-full bg-surface-container-low border-outline-variant/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-body text-sm"
             placeholder="AlexVortex"
             type="text"
-            required
           />
         </div>
         <div className="space-y-2">
@@ -76,10 +72,9 @@ function ScoreSubmitForm() {
           <input
             value={score}
             onChange={(e) => setScore(Number(e.target.value))}
-            className="w-full bg-surface-container-low border border-outline-variant/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-body text-sm"
+            className="w-full bg-surface-container-low border-outline-variant/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-body text-sm"
             placeholder="0.00"
             type="number"
-            required
           />
         </div>
         <button
@@ -87,178 +82,62 @@ function ScoreSubmitForm() {
           className="w-full signature-gradient text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-70"
           type="submit"
         >
-          <span
-            className="material-symbols-outlined text-sm animate-spin"
-            style={{ fontVariationSettings: 'FILL 1' }}
-          >
-            sync
-          </span>
-          Broadcasting...
+          {isSubmitting ? (
+            <>
+              <span className="material-symbols-outlined text-sm animate-spin" data-icon="sync">
+                sync
+              </span>
+              Broadcasting...
+            </>
+          ) : (
+            <>
+              <span className="material-symbols-outlined text-sm" data-icon="send">
+                send
+              </span>
+              Submit Score
+            </>
+          )}
         </button>
       </form>
     </div>
   );
 }
 
-function UserRankCard() {
-  const { entries } = useLeaderboard();
+function UserRankCard({
+  entries,
+}: {
+  entries: { rank: number; userId: string; username: string | null }[];
+}) {
+  const total = entries.length;
+  const userEntry = total > 0 ? entries[0] : null;
+  const avatarSeed = userEntry ? userEntry.username || userEntry.userId : null;
+  const avatarUrl = avatarSeed
+    ? `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(avatarSeed)}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`
+    : null;
 
   return (
     <div className="bg-surface-container-low rounded-xl p-6 ghost-border">
       <div className="flex items-center gap-4">
         <div className="h-12 w-12 rounded-full overflow-hidden bg-surface-container-high border-2 border-white shadow-sm">
-          <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-            <span
-              className="material-symbols-outlined text-white"
-              style={{ fontVariationSettings: 'FILL 1' }}
-            >
-              person
-            </span>
-          </div>
+          {avatarUrl ? (
+            <img alt="User" src={avatarUrl} />
+          ) : (
+            <div className="w-full h-full bg-surface-container-high flex items-center justify-center">
+              <span className="material-symbols-outlined text-slate-400">person</span>
+            </div>
+          )}
         </div>
         <div>
           <p className="text-xs font-bold text-on-surface-variant uppercase tracking-tighter">
             Your Rank
           </p>
           <p className="text-lg font-black font-headline text-primary">
-            #{entries.length > 0 ? Math.floor(Math.random() * 100) + 1 : '--'}{' '}
+            {userEntry ? `#${userEntry.rank}` : '---'}{' '}
             <span className="text-sm font-medium text-slate-400">
-              / {entries.length.toLocaleString() || '12,402'}
+              / {total > 0 ? total.toLocaleString() : '---'}
             </span>
           </p>
         </div>
-      </div>
-    </div>
-  );
-}
-
-interface LeaderboardEntry {
-  userId: string;
-  username: string | null;
-  score: number;
-  rank: number;
-}
-
-function LeaderboardTable({ entries }: { entries: LeaderboardEntry[] }) {
-  if (entries.length === 0) {
-    return (
-      <div className="py-20 text-center">
-        <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-surface-container-low flex items-center justify-center">
-          <span className="material-symbols-outlined text-4xl text-slate-400">leaderboard</span>
-        </div>
-        <p className="text-slate-600 font-semibold text-lg">Waiting for updates...</p>
-        <p className="text-slate-400 text-sm mt-2">Scores will appear here in real-time</p>
-      </div>
-    );
-  }
-
-  const getRankStyle = (rank: number) => {
-    if (rank === 1) {
-      return 'bg-[var(--tertiary-container)] text-[var(--on-tertiary-fixed)]';
-    }
-    if (rank === 2) {
-      return 'bg-[var(--secondary-fixed-dim)] text-[var(--on-secondary-fixed)]';
-    }
-    if (rank === 3) {
-      return 'bg-[var(--outline-variant)]/40 text-on-surface';
-    }
-    return 'bg-surface-container-low text-on-surface-variant';
-  };
-
-  const sampleData = [
-    { rank: 1, username: 'Sarah_Pulse', userId: 'usr_001', score: 98240, badge: 'Verified Master' },
-    { rank: 2, username: 'Quantum_Marco', userId: 'usr_002', score: 94115, badge: 'Pro Circuit' },
-    { rank: 3, username: 'Luna.X', userId: 'usr_003', score: 89902, badge: 'Elite Runner' },
-    {
-      rank: 4,
-      username: 'Zane_Flow',
-      userId: 'usr_004',
-      score: 88420,
-      badge: 'Rising Talent',
-      isNew: true,
-    },
-    { rank: 5, username: 'Nova_Stream', userId: 'usr_005', score: 82190, badge: 'Pro Circuit' },
-  ];
-
-  const displayData =
-    entries.length > 0
-      ? entries.slice(0, 5).map((e, i) => ({
-          rank: i + 1,
-          username: e.username || `User_${e.userId}`,
-          userId: e.userId,
-          score: e.score,
-          badge:
-            i === 0
-              ? 'Verified Master'
-              : i === 1
-                ? 'Pro Circuit'
-                : i === 2
-                  ? 'Elite Runner'
-                  : 'Rising Talent',
-          isNew: i === 3,
-        }))
-      : sampleData;
-
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left border-collapse">
-        <thead>
-          <tr className="bg-surface-container-low/50">
-            <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant font-label">
-              Rank
-            </th>
-            <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant font-label">
-              Participant
-            </th>
-            <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant font-label text-right">
-              Pulse Score
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-surface-container-low">
-          {displayData.map((entry) => (
-            <tr
-              key={entry.userId}
-              className="group hover:bg-surface-container-low/30 transition-colors"
-            >
-              <td className="px-8 py-5">
-                <div
-                  className={`h-10 w-10 flex items-center justify-center rounded-xl font-black ${getRankStyle(entry.rank)} shadow-sm`}
-                >
-                  {entry.rank}
-                </div>
-              </td>
-              <td className="px-6 py-5">
-                <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-full bg-surface-container-high flex items-center justify-center">
-                    <span className="material-symbols-outlined text-slate-400">person</span>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-bold text-on-surface font-headline">{entry.username}</p>
-                      {entry.isNew && (
-                        <span className="bg-primary text-[8px] text-white px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
-                          New
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-on-surface-variant font-body">{entry.badge}</p>
-                  </div>
-                </div>
-              </td>
-              <td className="px-6 py-5 text-right">
-                <span className="text-2xl font-black font-headline text-on-surface tracking-tighter">
-                  {entry.score.toLocaleString()}
-                </span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="p-4 bg-surface-container-low/30 text-center">
-        <button className="text-xs font-bold uppercase tracking-widest text-primary hover:underline font-label">
-          View All Participants (12,402)
-        </button>
       </div>
     </div>
   );
@@ -285,7 +164,7 @@ export function Home() {
         {/* Left Column: Score Submission Form */}
         <aside className="lg:col-span-1 space-y-6">
           <ScoreSubmitForm />
-          <UserRankCard />
+          <UserRankCard entries={entries} />
         </aside>
 
         {/* Right Column: Leaderboard Table */}
@@ -301,7 +180,7 @@ export function Home() {
               </span>
             </div>
           </div>
-          <LeaderboardTable entries={entries} />
+          <Leaderboard entries={entries} />
         </section>
       </div>
     </main>

@@ -13,7 +13,11 @@ export type WebsocketClient = {
 
 const API_WS_URL = import.meta.env.VITE_API_WS_URL ?? 'http://localhost:3000';
 
+let singletonClient: WebsocketClient | null = null;
+
 export function createWebsocketClient(): WebsocketClient {
+  if (singletonClient) return singletonClient;
+
   const baseSocket = io(API_WS_URL, {
     transports: ['websocket'],
     reconnection: true,
@@ -25,7 +29,7 @@ export function createWebsocketClient(): WebsocketClient {
 
   const nsSocket = baseSocket.io.socket('/leaderboard');
 
-  return {
+  singletonClient = {
     subscribeLeaderboard: (handler: LeaderboardUpdateHandler) => {
       nsSocket.on('leaderboard:update', handler);
       // Per protocol: subscribe has no payload.
@@ -37,12 +41,15 @@ export function createWebsocketClient(): WebsocketClient {
     disconnect: () => {
       nsSocket.removeAllListeners();
       baseSocket.disconnect();
+      singletonClient = null;
     },
     isConnected: () => baseSocket.connected,
   };
+
+  return singletonClient;
 }
 
 export function useWebsocketClient(): WebsocketClient {
-  // Stable instance across renders.
+  // Stable instance across renders (and across components via singleton).
   return useMemo(() => createWebsocketClient(), []);
 }

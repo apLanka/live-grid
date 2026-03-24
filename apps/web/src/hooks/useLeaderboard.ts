@@ -37,7 +37,6 @@ export function useLeaderboard() {
     return () => {
       clearInterval(interval);
       client.unsubscribeLeaderboard(handler);
-      client.disconnect();
     };
   }, [client, handler]);
 
