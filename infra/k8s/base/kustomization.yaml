@@ -7,3 +7,4 @@ resources:
   - namespace.yaml
   - zookeeper-statefulset.yaml
   - kafka-statefulset.yaml
+  - redis-statefulset.yaml
