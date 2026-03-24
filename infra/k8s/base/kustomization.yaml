@@ -9,3 +9,4 @@ resources:
   - kafka-statefulset.yaml
   - redis-statefulset.yaml
   - postgres-statefulset.yaml
+  - api-deployment.yaml
