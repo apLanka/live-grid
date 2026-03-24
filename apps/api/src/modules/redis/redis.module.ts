@@ -1,6 +1,14 @@
 import { Module, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import Redis from 'ioredis';
-import { REDIS_CLIENT, REDIS_HOST, REDIS_PASSWORD, REDIS_PORT } from './redis.constants';
+import {
+  REDIS_CLIENT,
+  REDIS_HOST,
+  REDIS_PASSWORD,
+  REDIS_PORT,
+  REDIS_MAX_CONNECTIONS,
+  REDIS_CONNECT_TIMEOUT,
+  REDIS_COMMAND_TIMEOUT,
+} from './redis.constants';
 
 class RedisClientProvider implements OnModuleInit, OnModuleDestroy {
   private client: Redis | null = null;
@@ -11,6 +19,15 @@ class RedisClientProvider implements OnModuleInit, OnModuleDestroy {
       port: REDIS_PORT,
       password: REDIS_PASSWORD || undefined,
       lazyConnect: true,
+      maxRetriesPerRequest: 3,
+      connectTimeout: REDIS_CONNECT_TIMEOUT,
+      commandTimeout: REDIS_COMMAND_TIMEOUT,
+      retryStrategy: (times) => {
+        if (times > 3) {
+          return null;
+        }
+        return Math.min(times * 200, 2000);
+      },
     });
 
     await redis.connect();

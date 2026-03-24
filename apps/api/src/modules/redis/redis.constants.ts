@@ -16,4 +16,10 @@ export const REDIS_TOP_N = (() => {
   return Number.isFinite(parsed) ? Math.floor(parsed) : 100;
 })();
 
+export const REDIS_MAX_CONNECTIONS = parseInt(process.env.REDIS_MAX_CONNECTIONS ?? '50', 10);
+
+export const REDIS_CONNECT_TIMEOUT = parseInt(process.env.REDIS_CONNECT_TIMEOUT ?? '10000', 10);
+
+export const REDIS_COMMAND_TIMEOUT = parseInt(process.env.REDIS_COMMAND_TIMEOUT ?? '5000', 10);
+
 export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
