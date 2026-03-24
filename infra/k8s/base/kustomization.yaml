@@ -13,3 +13,4 @@ resources:
   - web-deployment.yaml
   - api-hpa.yaml
   - ingress.yaml
+  - monitoring.yaml
