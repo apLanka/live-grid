@@ -1,74 +1,75 @@
 import { Link, useLocation } from 'react-router-dom';
 
 type Props = {
-  connected: boolean;
+  connected?: boolean;
 };
 
-export function Header({ connected }: Props) {
+export function Header({ connected = true }: Props) {
   const location = useLocation();
 
   return (
-    <header className="bg-white/90 backdrop-blur-xl border-b border-slate-200/50 sticky top-0 z-50">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-18 py-4">
+    <header className="fixed top-0 w-full z-50 bg-white/70 backdrop-blur-xl shadow-[0px_20px_40px_rgba(25,28,30,0.06)]">
+      <div className="flex items-center justify-between px-6 py-4 max-w-screen-2xl mx-auto">
+        <div className="flex items-center gap-8">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/25 group-hover:shadow-blue-500/40 transition-shadow">
-              <svg
-                className="w-5 h-5 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div>
-              <h1
-                className="text-xl font-bold text-slate-800 tracking-tight"
-                style={{ fontFamily: 'Manrope, sans-serif' }}
-              >
-                LiveGrid
-              </h1>
-              <p className="text-xs text-slate-500 -mt-0.5 hidden sm:block">
-                Distributed Live Scoreboard
-              </p>
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-6">
-            <nav className="flex items-center gap-1">
-              <Link
-                to="/"
-                className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all ${
-                  location.pathname === '/'
-                    ? 'bg-blue-50 text-blue-600'
-                    : 'text-slate-600 hover:text-blue-600 hover:bg-slate-50'
-                }`}
-              >
-                Leaderboard
-              </Link>
-              <Link
-                to="/about"
-                className={`px-4 py-2 text-sm font-semibold rounded-xl transition-all ${
-                  location.pathname === '/about'
-                    ? 'bg-blue-50 text-blue-600'
-                    : 'text-slate-600 hover:text-blue-600 hover:bg-slate-50'
-                }`}
-              >
-                About
-              </Link>
-            </nav>
-
-            <div className="flex items-center gap-2.5 px-3 py-1.5 bg-slate-50 rounded-full border border-slate-200">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg">
               <span
-                className={`w-2.5 h-2.5 rounded-full ${connected ? 'bg-emerald-500 animate-pulse-slow' : 'bg-red-500'}`}
-              />
-              <span className="text-sm font-medium text-slate-600">
-                {connected ? 'Live' : 'Offline'}
+                className="material-symbols-outlined text-white"
+                style={{ fontVariationSettings: 'FILL 1' }}
+              >
+                bolt
               </span>
             </div>
+            <span className="text-2xl font-black tracking-tighter text-blue-700 font-headline">
+              LiveGrid
+            </span>
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6">
+            <Link
+              to="/"
+              className={`font-headline font-bold tracking-tight transition-colors ${
+                location.pathname === '/'
+                  ? 'text-blue-700 border-b-2 border-blue-600 pb-1'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Dashboard
+            </Link>
+            <Link
+              to="/about"
+              className={`font-headline font-bold tracking-tight transition-colors ${
+                location.pathname === '/about'
+                  ? 'text-blue-700 border-b-2 border-blue-600 pb-1'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Leagues
+            </Link>
+            <span className="text-slate-500 font-headline font-bold tracking-tight cursor-pointer hover:text-slate-900">
+              History
+            </span>
+            <span className="text-slate-500 font-headline font-bold tracking-tight cursor-pointer hover:text-slate-900">
+              Analytics
+            </span>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-4">
+          {/* Connection Status Indicator */}
+          <div className="flex items-center gap-2 bg-[var(--primary-container)]/10 px-3 py-1.5 rounded-full">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--primary)] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--primary)]"></span>
+            </span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--primary)] font-label">
+              {connected ? 'Connected' : 'Offline'}
+            </span>
           </div>
+
+          <button className="material-symbols-outlined text-slate-500 hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95">
+            sensors
+          </button>
         </div>
       </div>
     </header>

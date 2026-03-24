@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useLeaderboard } from '../hooks/useLeaderboard';
-import { Leaderboard } from '../components/Leaderboard';
-import { ConnectionStatus } from '../components/ConnectionStatus';
 
 function ScoreSubmitForm() {
-  const [userId, setUserId] = useState('usr_dev_001');
-  const [username, setUsername] = useState('DevPlayer');
-  const [score, setScore] = useState(100);
+  const [userId, setUserId] = useState('LG-99234');
+  const [username, setUsername] = useState('PlayerOne');
+  const [score, setScore] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -21,7 +19,7 @@ function ScoreSubmitForm() {
 
   const submit = async () => {
     setIsSubmitting(true);
-    setStatus('Submitting...');
+    setStatus('Broadcasting...');
     try {
       const res = await fetch('/api/scores', {
         method: 'POST',
@@ -34,7 +32,7 @@ function ScoreSubmitForm() {
         setIsSubmitting(false);
         return;
       }
-      setStatus(`Queued: ${json?.eventId ?? 'ok'}`);
+      setStatus(`Submitted: ${json?.eventId ?? 'ok'}`);
     } catch {
       setStatus('Network error');
     }
@@ -42,225 +40,265 @@ function ScoreSubmitForm() {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-          <svg
-            className="w-5 h-5 text-white"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-        </div>
-        <h2 className="font-bold text-lg text-slate-800">Submit Score</h2>
-      </div>
-
-      <div className="space-y-4">
-        <div>
-          <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+    <div className="bg-surface-container-lowest rounded-xl p-8 ambient-shadow ghost-border">
+      <h2 className="text-xl font-bold font-headline mb-6 flex items-center gap-2">
+        <span
+          className="material-symbols-outlined text-[var(--primary)]"
+          style={{ fontVariationSettings: 'FILL 1' }}
+        >
+          add_chart
+        </span>
+        Submit Score
+      </h2>
+      <form
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <div className="space-y-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-on-surface-variant font-label">
             User ID
           </label>
           <input
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            placeholder="Enter user ID"
+            className="w-full bg-surface-container-low border border-[var(--outline-variant)]/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] transition-all font-body text-sm"
+            placeholder="LG-99234"
+            type="text"
           />
         </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
+        <div className="space-y-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-on-surface-variant font-label">
             Username
           </label>
           <input
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            placeholder="Enter username"
+            className="w-full bg-surface-container-low border border-[var(--outline-variant)]/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] transition-all font-body text-sm"
+            placeholder="AlexVortex"
+            type="text"
           />
         </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
-            Score
+        <div className="space-y-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-on-surface-variant font-label">
+            Current Score
           </label>
           <input
-            type="number"
             value={score}
             onChange={(e) => setScore(Number(e.target.value))}
-            min={0}
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-            placeholder="Enter score"
+            className="w-full bg-surface-container-low border border-[var(--outline-variant)]/20 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[var(--primary)]/20 focus:border-[var(--primary)] transition-all font-body text-sm"
+            placeholder="0.00"
+            type="number"
           />
         </div>
-      </div>
-
-      <div className="mt-5">
         <button
-          onClick={submit}
           disabled={isSubmitting}
-          className="w-full py-3.5 px-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 disabled:from-blue-300 disabled:to-blue-400 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25"
+          className="w-full signature-gradient text-white font-bold py-4 rounded-xl shadow-lg shadow-[var(--primary)]/20 flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-70"
+          type="submit"
         >
           {isSubmitting ? (
             <>
-              <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                />
-              </svg>
-              Submitting...
+              <span
+                className="material-symbols-outlined text-sm animate-spin"
+                style={{ fontVariationSettings: 'FILL 1' }}
+              >
+                sync
+              </span>
+              Broadcasting...
             </>
           ) : (
             <>
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
+              <span
+                className="material-symbols-outlined text-sm"
+                style={{ fontVariationSettings: 'FILL 1' }}
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
+                send
+              </span>
               Submit Score
             </>
           )}
         </button>
         {status && (
           <p
-            className={`mt-3 text-sm font-medium ${status.startsWith('Error') ? 'text-red-500' : 'text-emerald-600'}`}
+            className={`text-sm font-medium ${status.startsWith('Error') ? 'text-[var(--error)]' : 'text-[var(--primary)]'}`}
           >
             {status}
           </p>
         )}
+      </form>
+    </div>
+  );
+}
+
+function UserRankCard() {
+  const { entries } = useLeaderboard();
+  const userRank =
+    entries.length > 0 ? entries.findIndex((e) => e.userId === 'LG-99234') + 1 : null;
+
+  return (
+    <div className="bg-surface-container-low rounded-xl p-6 ghost-border">
+      <div className="flex items-center gap-4">
+        <div className="h-12 w-12 rounded-full overflow-hidden bg-surface-container-high border-2 border-white shadow-sm">
+          <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+            <span
+              className="material-symbols-outlined text-white"
+              style={{ fontVariationSettings: 'FILL 1' }}
+            >
+              person
+            </span>
+          </div>
+        </div>
+        <div>
+          <p className="text-xs font-bold text-on-surface-variant uppercase tracking-tighter">
+            Your Rank
+          </p>
+          <p className="text-lg font-black font-headline text-[var(--primary)]">
+            {userRank ? `#${userRank}` : '#--'}{' '}
+            <span className="text-sm font-medium text-slate-400">
+              / {entries.length.toLocaleString()}
+            </span>
+          </p>
+        </div>
       </div>
     </div>
   );
 }
 
-export function Home() {
-  const { connected, entries } = useLeaderboard();
+function LeaderboardTable() {
+  const { entries } = useLeaderboard();
+
+  if (entries.length === 0) {
+    return (
+      <div className="py-20 text-center">
+        <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-surface-container-low flex items-center justify-center">
+          <span className="material-symbols-outlined text-4xl text-slate-400">leaderboard</span>
+        </div>
+        <p className="text-slate-600 font-semibold text-lg">Waiting for updates...</p>
+        <p className="text-slate-400 text-sm mt-2">Scores will appear here in real-time</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="animate-fade-in">
-      <div className="grid lg:grid-cols-[1fr_380px] gap-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20">
-                <svg
-                  className="w-6 h-6 text-white"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
-                </svg>
-              </div>
-              <div>
-                <h2 className="font-bold text-xl text-slate-800">Leaderboard</h2>
-                <p className="text-sm text-slate-500">{entries.length} participants</p>
-              </div>
-            </div>
-            <ConnectionStatus connected={connected} />
-          </div>
-
-          <div className="p-4">
-            {entries.length === 0 ? (
-              <div className="py-20 text-center">
-                <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-slate-100 flex items-center justify-center">
-                  <svg
-                    className="w-10 h-10 text-slate-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={1.5}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                </div>
-                <p className="text-slate-600 font-semibold text-lg">Waiting for updates...</p>
-                <p className="text-slate-400 text-sm mt-2">Scores will appear here in real-time</p>
-              </div>
-            ) : (
-              <Leaderboard entries={entries} />
-            )}
-          </div>
+    <div className="overflow-x-auto">
+      <table className="w-full text-left border-collapse">
+        <thead>
+          <tr className="bg-surface-container-low/50">
+            <th className="px-8 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant font-label">
+              Rank
+            </th>
+            <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant font-label">
+              Participant
+            </th>
+            <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant font-label text-right">
+              Pulse Score
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-surface-container-low">
+          {entries.slice(0, 10).map((entry, index) => (
+            <LeaderboardRow key={entry.userId} entry={entry} index={index} />
+          ))}
+        </tbody>
+      </table>
+      {entries.length > 10 && (
+        <div className="p-4 bg-surface-container-low/30 text-center">
+          <button className="text-xs font-bold uppercase tracking-widest text-[var(--primary)] hover:underline font-label">
+            View All Participants ({entries.length.toLocaleString()})
+          </button>
         </div>
+      )}
+    </div>
+  );
+}
 
-        <div className="space-y-5">
-          <ScoreSubmitForm />
+function LeaderboardRow({ entry, index }: { entry: any; index: number }) {
+  const rank = index + 1;
 
-          <div className="bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 rounded-2xl p-6 text-white">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                <svg
-                  className="w-5 h-5 text-white"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                  />
-                </svg>
-              </div>
-              <h3 className="font-bold text-lg">LiveGrid</h3>
-            </div>
-            <p className="text-slate-300 text-sm leading-relaxed mb-5">
-              Real-time distributed scoreboard powered by WebSockets, Kafka, and Redis. Handles
-              10,000+ concurrent connections with sub-50ms latency.
+  let rankBg = 'bg-surface-container-low';
+  let rankText = 'text-on-surface-variant';
+
+  if (rank === 1) {
+    rankBg = 'bg-[var(--tertiary-container)]';
+    rankText = 'text-[var(--on-tertiary-fixed)]';
+  } else if (rank === 2) {
+    rankBg = 'bg-[var(--secondary-fixed-dim)]';
+    rankText = 'text-[var(--on-secondary-fixed)]';
+  } else if (rank === 3) {
+    rankBg = 'bg-[var(--outline-variant)]/40';
+    rankText = 'text-on-surface';
+  }
+
+  return (
+    <tr className="group hover:bg-surface-container-low/30 transition-colors">
+      <td className="px-8 py-5">
+        <div
+          className={`h-10 w-10 flex items-center justify-center rounded-xl font-black ${rankBg} ${rankText} shadow-sm`}
+        >
+          {rank}
+        </div>
+      </td>
+      <td className="px-6 py-5">
+        <div className="flex items-center gap-4">
+          <div className="h-10 w-10 rounded-full bg-surface-container-high flex items-center justify-center">
+            <span className="material-symbols-outlined text-slate-400">person</span>
+          </div>
+          <div>
+            <p className="font-bold text-on-surface font-headline">
+              {entry.username ?? entry.userId}
             </p>
-            <div className="pt-4 border-t border-slate-700">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span className="text-sm font-medium text-emerald-400">System operational</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-            <h4 className="font-semibold text-slate-800 mb-3">Quick Stats</h4>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="bg-slate-50 rounded-xl p-3">
-                <div className="text-2xl font-bold text-blue-600">{entries.length}</div>
-                <div className="text-xs text-slate-500">Active Players</div>
-              </div>
-              <div className="bg-slate-50 rounded-xl p-3">
-                <div className="text-2xl font-bold text-emerald-600">
-                  {entries.length > 0
-                    ? Math.max(...entries.map((e) => e.score)).toLocaleString()
-                    : 0}
-                </div>
-                <div className="text-xs text-slate-500">Top Score</div>
-              </div>
-            </div>
+            <p className="text-xs text-on-surface-variant font-body">{entry.userId}</p>
           </div>
         </div>
+      </td>
+      <td className="px-6 py-5 text-right">
+        <span className="text-2xl font-black font-headline text-on-surface tracking-tighter">
+          {entry.score.toLocaleString()}
+        </span>
+      </td>
+    </tr>
+  );
+}
+
+export function Home() {
+  return (
+    <div className="animate-fade-in">
+      {/* Hero Section */}
+      <section className="text-center space-y-4 mb-12">
+        <h1 className="text-5xl font-extrabold tracking-tighter font-headline text-on-surface">
+          Global Leaderboard
+        </h1>
+        <p className="text-on-surface-variant max-w-xl mx-auto font-body">
+          Real-time competitive ranking updated every second. Track your progress and rise through
+          the ranks of the LiveGrid elite.
+        </p>
+      </section>
+
+      {/* Bento Grid Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        {/* Left Column: Score Submission Form */}
+        <aside className="lg:col-span-1 space-y-6">
+          <ScoreSubmitForm />
+          <UserRankCard />
+        </aside>
+
+        {/* Right Column: Leaderboard Table */}
+        <section className="lg:col-span-2 bg-surface-container-lowest rounded-xl ambient-shadow ghost-border overflow-hidden">
+          <div className="p-6 border-b border-surface-container-low flex items-center justify-between">
+            <h3 className="text-lg font-bold font-headline">Live Rankings</h3>
+            <div className="flex gap-2">
+              <span className="bg-surface-container-low px-3 py-1 rounded-full text-[10px] font-bold text-on-surface-variant uppercase">
+                Global
+              </span>
+              <span className="bg-surface-container-low px-3 py-1 rounded-full text-[10px] font-bold text-on-surface-variant uppercase">
+                Last 24h
+              </span>
+            </div>
+          </div>
+          <LeaderboardTable />
+        </section>
       </div>
     </div>
   );
