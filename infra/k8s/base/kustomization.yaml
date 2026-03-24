@@ -14,3 +14,4 @@ resources:
   - api-hpa.yaml
   - ingress.yaml
   - monitoring.yaml
+  - secrets.yaml
