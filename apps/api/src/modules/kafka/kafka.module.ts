@@ -12,6 +12,7 @@ import { KafkaScoreEventsProducerService } from './kafka-score-events-producer.s
 import { LeaderboardModule } from '../leaderboard/leaderboard.module';
 import { WebsocketModule } from '../websocket/websocket.module';
 import { AuditModule } from '../audit/audit.module';
+import { MetricsModule } from '../metrics/metrics.module';
 
 @Injectable()
 class KafkaTopicInitializerService implements OnModuleInit {
@@ -70,6 +71,7 @@ class KafkaTopicInitializerService implements OnModuleInit {
     forwardRef(() => LeaderboardModule),
     forwardRef(() => WebsocketModule),
     forwardRef(() => AuditModule),
+    MetricsModule,
   ],
   providers: [
     KafkaTopicInitializerService,
