@@ -13,16 +13,23 @@ const POSTGRES_PORT = (() => {
 const POSTGRES_DB = process.env.POSTGRES_DB?.trim() ?? 'livegrid';
 const POSTGRES_USER = process.env.POSTGRES_USER?.trim() ?? 'livegrid';
 const POSTGRES_PASSWORD = process.env.POSTGRES_PASSWORD ?? 'changeme';
+const DATABASE_URL = process.env.DATABASE_URL?.trim() ?? '';
+const POSTGRES_SSL = process.env.POSTGRES_SSL?.trim() === 'true' || !!DATABASE_URL;
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
       type: 'postgres',
-      host: POSTGRES_HOST,
-      port: POSTGRES_PORT,
-      username: POSTGRES_USER,
-      password: POSTGRES_PASSWORD,
-      database: POSTGRES_DB,
+      ...(DATABASE_URL
+        ? { url: DATABASE_URL }
+        : {
+            host: POSTGRES_HOST,
+            port: POSTGRES_PORT,
+            username: POSTGRES_USER,
+            password: POSTGRES_PASSWORD,
+            database: POSTGRES_DB,
+          }),
+      ssl: POSTGRES_SSL ? { rejectUnauthorized: false } : false,
       synchronize: false,
       migrationsRun: true,
       logging: false,

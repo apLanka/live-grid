@@ -15,10 +15,12 @@ class RedisClientProvider {
   private readonly logger = new Logger(RedisClientProvider.name);
 
   async connect(): Promise<Redis> {
+    const tls = process.env.REDIS_TLS === 'true' ? {} : undefined;
     const redis = new Redis({
       host: REDIS_HOST,
       port: REDIS_PORT,
       password: REDIS_PASSWORD || undefined,
+      tls,
       maxRetriesPerRequest: 3,
       connectTimeout: REDIS_CONNECT_TIMEOUT,
       commandTimeout: REDIS_COMMAND_TIMEOUT,
