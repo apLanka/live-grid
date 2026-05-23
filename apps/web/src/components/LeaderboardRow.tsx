@@ -1,9 +1,10 @@
+import Avvvatars from 'avvvatars-react';
+
 type Props = {
   rank: number;
   username: string;
   badge: string;
   score: number;
-  avatarUrl: string;
   rankStyle: string;
   isNew?: boolean;
   isHighlighted?: boolean;
@@ -14,7 +15,6 @@ export function LeaderboardRow({
   username,
   badge,
   score,
-  avatarUrl,
   rankStyle,
   isNew = false,
   isHighlighted = false,
@@ -32,11 +32,7 @@ export function LeaderboardRow({
       </td>
       <td className="px-6 py-5">
         <div className="flex items-center gap-4">
-          <img
-            className="h-10 w-10 rounded-full bg-surface-container-high"
-            alt={username}
-            src={avatarUrl}
-          />
+          <Avvvatars value={username} style="shape" size={40} />
           <div>
             <div className="flex items-center gap-2">
               <p className="font-bold text-on-surface font-headline">{username}</p>

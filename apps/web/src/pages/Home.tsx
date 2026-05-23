@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLeaderboard } from '../hooks/useLeaderboard';
 import { Leaderboard } from '../components/Leaderboard';
+import { ScoreSimulator } from '../components/ScoreSimulator';
 
 function ScoreSubmitForm() {
   const [userId, setUserId] = useState('LG-99234');
@@ -165,6 +166,7 @@ export function Home() {
         <aside className="lg:col-span-1 space-y-6">
           <ScoreSubmitForm />
           <UserRankCard entries={entries} />
+          <ScoreSimulator />
         </aside>
 
         {/* Right Column: Leaderboard Table */}

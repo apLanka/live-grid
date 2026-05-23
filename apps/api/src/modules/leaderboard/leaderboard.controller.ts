@@ -7,7 +7,9 @@ import { LeaderboardService } from './leaderboard.service';
 import type { LeaderboardEntry } from './leaderboard.types';
 import { AuditService } from '../audit/audit.service';
 import { LeaderboardHistoryQueryDto } from '../audit/dto/leaderboard-history-query.dto';
+import { SimulateScoresDto } from './dto/simulate-scores.dto';
 import { randomUUID } from 'crypto';
+import { faker } from '@faker-js/faker';
 
 @Controller()
 export class LeaderboardController {
@@ -49,5 +51,35 @@ export class LeaderboardController {
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
     return this.auditService.getUserHistory(query.userId, page, limit);
+  }
+
+  @Post('leaderboard/simulate')
+  async simulateScores(@Body() body: SimulateScoresDto) {
+    const count = body.count ?? 100;
+    const durationSeconds = body.durationSeconds ?? 10;
+    const intervalMs = (durationSeconds * 1000) / count;
+
+    // Run asynchronously to not block the request
+    (async () => {
+      for (let i = 0; i < count; i++) {
+        const userId = `sim_${faker.string.uuid()}`;
+        const username = faker.internet.userName();
+        const score = Math.floor(Math.random() * 10000);
+
+        await this.kafkaScoreEventsProducerService.publishScoreEvent({
+          eventId: randomUUID(),
+          userId,
+          username,
+          score,
+          timestamp: new Date().toISOString(),
+        });
+
+        if (intervalMs > 0) {
+          await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        }
+      }
+    })();
+
+    return { status: 'simulating', count, durationSeconds };
   }
 }

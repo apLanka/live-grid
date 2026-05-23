@@ -2,6 +2,7 @@ services:
   # ─── Zookeeper ─────────────────────────────────────────────────────────────
   zookeeper:
     image: confluentinc/cp-zookeeper:7.5.4
+    platform: linux/amd64
     container_name: live-grid-zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
@@ -17,6 +18,7 @@ services:
   # ─── Kafka Broker ──────────────────────────────────────────────────────────
   kafka:
     image: confluentinc/cp-kafka:7.5.4
+    platform: linux/amd64
     container_name: live-grid-kafka
     depends_on:
       zookeeper:

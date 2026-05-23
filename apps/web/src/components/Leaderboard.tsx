@@ -13,10 +13,6 @@ const badgeLabels = [
   'Rising Talent',
 ];
 
-function getAvatarUrl(userId: string, username: string | null): string {
-  const seed = username || userId;
-  return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(seed)}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
-}
 
 function getRankStyle(rank: number): string {
   if (rank === 1) return 'bg-[var(--tertiary-container)] text-[var(--on-tertiary-fixed)]';
@@ -43,7 +39,6 @@ export function Leaderboard({ entries }: Props) {
     username: e.username || `User_${e.userId}`,
     badge: badgeLabels[i] ?? 'Rising Talent',
     score: e.score,
-    avatarUrl: getAvatarUrl(e.userId, e.username),
     isNew: false,
   }));
 
@@ -71,7 +66,6 @@ export function Leaderboard({ entries }: Props) {
               username={entry.username}
               badge={entry.badge}
               score={entry.score}
-              avatarUrl={entry.avatarUrl}
               rankStyle={getRankStyle(entry.rank)}
               isNew={entry.isNew}
               isHighlighted={false}
