@@ -63,9 +63,9 @@ export class LeaderboardGateway implements OnGatewayConnection, OnGatewayDisconn
   // Called by the fan-out service after Redis has been updated.
   broadcastLeaderboardUpdate(entries: LeaderboardEntry[]) {
     if (!this.server) return;
-    if (this.activeSubscribers <= 0) return;
 
     this.server.to(SUBSCRIBERS_ROOM).emit(WS_UPDATE_EVENT, entries);
+    this.logger.debug(`Broadcast leaderboard update to room "${SUBSCRIBERS_ROOM}" (${entries.length} entries)`);
   }
 
   getActiveSubscriberCount() {

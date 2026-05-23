@@ -11,14 +11,16 @@ export type WebsocketClient = {
   isConnected: () => boolean;
 };
 
-const API_WS_URL = import.meta.env.VITE_API_WS_URL ?? 'http://localhost:3000';
+const API_WS_URL =
+  import.meta.env.VITE_API_WS_URL ??
+  (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
 
 let singletonClient: WebsocketClient | null = null;
 
 export function createWebsocketClient(): WebsocketClient {
   if (singletonClient) return singletonClient;
 
-  const baseSocket = io(API_WS_URL, {
+  const nsSocket = io(`${API_WS_URL}/leaderboard`, {
     transports: ['websocket'],
     reconnection: true,
     reconnectionAttempts: Infinity,
@@ -27,23 +29,30 @@ export function createWebsocketClient(): WebsocketClient {
     timeout: 20_000,
   });
 
-  const nsSocket = baseSocket.io.socket('/leaderboard');
+  // Re-emit subscribe on every (re)connect so the server always
+  // has this client in the subscribers room.
+  nsSocket.on('connect', () => {
+    nsSocket.emit('leaderboard:subscribe');
+  });
 
   singletonClient = {
     subscribeLeaderboard: (handler: LeaderboardUpdateHandler) => {
       nsSocket.on('leaderboard:update', handler);
-      // Per protocol: subscribe has no payload.
-      nsSocket.emit('leaderboard:subscribe');
+      // If already connected, subscribe immediately; otherwise the
+      // 'connect' handler above will emit it once the socket is ready.
+      if (nsSocket.connected) {
+        nsSocket.emit('leaderboard:subscribe');
+      }
     },
     unsubscribeLeaderboard: (handler: LeaderboardUpdateHandler) => {
       nsSocket.off('leaderboard:update', handler);
     },
     disconnect: () => {
       nsSocket.removeAllListeners();
-      baseSocket.disconnect();
+      nsSocket.disconnect();
       singletonClient = null;
     },
-    isConnected: () => baseSocket.connected,
+    isConnected: () => nsSocket.connected,
   };
 
   return singletonClient;

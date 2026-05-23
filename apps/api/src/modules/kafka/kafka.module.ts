@@ -73,10 +73,10 @@ class KafkaTopicInitializerService implements OnModuleInit {
     forwardRef(() => AuditModule),
     MetricsModule,
   ],
+  controllers: [ScoreEventsConsumerController],
   providers: [
     KafkaTopicInitializerService,
     KafkaDlqProducerService,
-    ScoreEventsConsumerController,
     KafkaScoreEventsProducerService,
   ],
   exports: [KafkaScoreEventsProducerService],
